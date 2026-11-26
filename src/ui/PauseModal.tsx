@@ -24,7 +24,7 @@ export function PauseModal({
           <h2 id="pause-title" className="modal-title">
             PAUSED
           </h2>
-          <p className="modal-subtitle">Simulation halted on Nebula Corridor</p>
+          <p className="modal-subtitle">Take a breather in the Sunlit Highlands</p>
         </div>
 
         <div className="setting-row">

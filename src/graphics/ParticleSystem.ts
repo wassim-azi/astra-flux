@@ -154,8 +154,8 @@ export class ParticleSystem {
     const count = boosting ? 3 : 1;
     const baseSpeed = boosting ? 14 : 6;
     const colors = boosting
-      ? [0xffcf33, 0xff7a1a, 0x00e5ff, 0xff2a85]
-      : [0x00e5ff, 0x14f1c6, 0xff9d2e];
+      ? [0xffe066, 0xff8c32, 0xf25244, 0xfff6d6]
+      : [0xffd166, 0xff9f43, 0xfff3d1];
 
     for (let i = 0; i < count; i++) {
       const spread = boosting ? 1.8 : 0.75;

@@ -131,7 +131,7 @@ export class RunSimulation {
       gatesPassed: 0,
       runTime: 0,
       sectionIndex: 0,
-      sectionName: 'LAUNCH DECK',
+      sectionName: 'MEADOW LAUNCH DECK',
       endReason: 'NONE',
       wheelRotation: 0,
       pitchAngle: 0,

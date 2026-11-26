@@ -59,16 +59,16 @@ export const PHYSICS_CONFIG = {
 } as const;
 
 export const PALETTE = {
-  deepNavy: 0x060b1a,
-  midnightBlue: 0x0c1733,
-  electricCyan: 0x00e5ff,
-  vibrantTurquoise: 0x14f1c6,
-  warmOrange: 0xff7a1a,
-  goldenYellow: 0xffcf33,
-  magentaAccent: 0xff2a85,
-  pureWhite: 0xf4f9ff,
-  metallicSlate: 0x1b2742,
-  carbonDark: 0x101728,
+  deepNavy: 0x76c7f0,
+  midnightBlue: 0x4ca3d8,
+  electricCyan: 0x38bdf8,
+  vibrantTurquoise: 0x2ec476,
+  warmOrange: 0xff7f2a,
+  goldenYellow: 0xffc93c,
+  magentaAccent: 0xf04848,
+  pureWhite: 0xfffdf7,
+  metallicSlate: 0x465260,
+  carbonDark: 0x2f3842,
 } as const;
 
 export type GraphicsQuality = 'high' | 'performance';

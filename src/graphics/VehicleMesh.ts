@@ -33,16 +33,16 @@ const FLAME_FRAGMENT_SHADER = /* glsl */ `
     float core = smoothstep(0.05, 0.95, vUv.y);
     float flicker = 0.85 + 0.15 * sin(uTime * 55.0 + vUv.y * 18.0);
 
-    vec3 whiteHot = vec3(1.0, 0.98, 0.92);
-    vec3 warmOrange = vec3(1.0, 0.48, 0.10);
-    vec3 electricCyan = vec3(0.0, 0.90, 1.0);
-    vec3 magentaTip = vec3(1.0, 0.16, 0.52);
+    vec3 whiteHot = vec3(1.0, 0.98, 0.90);
+    vec3 warmOrange = vec3(1.0, 0.50, 0.10);
+    vec3 sunsetGold = vec3(1.0, 0.82, 0.22);
+    vec3 coralTip = vec3(0.98, 0.28, 0.16);
 
-    vec3 baseCol = mix(warmOrange, whiteHot, pow(core, 1.6));
-    vec3 boostCol = mix(magentaTip, electricCyan, smoothstep(0.1, 0.72, core));
-    boostCol = mix(boostCol, whiteHot, pow(core, 2.2));
+    vec3 baseCol = mix(warmOrange, whiteHot, pow(core, 1.5));
+    vec3 boostCol = mix(coralTip, sunsetGold, smoothstep(0.1, 0.72, core));
+    boostCol = mix(boostCol, whiteHot, pow(core, 2.0));
 
-    vec3 finalCol = mix(baseCol, boostCol, clamp(uBoost, 0.0, 1.0)) * (1.35 + uIntensity * 0.9) * flicker;
+    vec3 finalCol = mix(baseCol, boostCol, clamp(uBoost, 0.0, 1.0)) * (1.25 + uIntensity * 0.75) * flicker;
     float alpha = smoothstep(0.0, 0.35, vUv.y) * smoothstep(1.02, 0.82, vUv.y) * clamp(uIntensity, 0.0, 1.0);
     gl_FragColor = vec4(finalCol, alpha * 0.92);
   }
@@ -63,8 +63,8 @@ export interface VehicleAnimationInput {
 }
 
 /**
- * Original high-detail stylized futuristic sports car ("ASTRAFLUX V-01")
- * oriented along -Z forward, +Y up, +X right.
+ * Original high-detail stylized sports roadster ("ASTRAFLUX V-01")
+ * in warm sunset coral-red & cream trim, oriented along -Z forward, +Y up, +X right.
  */
 export class VehicleMesh {
   public readonly root = new THREE.Group();
@@ -95,7 +95,7 @@ export class VehicleMesh {
   private currentTier: 1 | 2 | 3 | 4 = 1;
   private readonly tempVec = new THREE.Vector3();
 
-  constructor(glowTexture: THREE.Texture) {
+  constructor(shadowBlobTexture: THREE.Texture) {
     this.root.add(this.chassisPivot);
 
     this.flameUniforms = {
@@ -104,66 +104,67 @@ export class VehicleMesh {
       uBoost: { value: 0.0 },
     };
 
-    // Shared PBR Materials
+    // Warm glossy sunset coral-red sports car PBR materials
     const paintMat = new THREE.MeshPhysicalMaterial({
-      color: 0x134a9e,
-      metalness: 0.78,
+      color: 0xe63939,
+      metalness: 0.38,
       roughness: 0.22,
       clearcoat: 1.0,
       clearcoatRoughness: 0.08,
-      reflectivity: 0.95,
+      reflectivity: 0.9,
     });
 
     const secondaryBodyMat = new THREE.MeshPhysicalMaterial({
-      color: 0x121d33,
-      metalness: 0.62,
-      roughness: 0.34,
-      clearcoat: 0.45,
+      color: 0x2b333d,
+      metalness: 0.45,
+      roughness: 0.38,
+      clearcoat: 0.35,
     });
 
     const carbonMat = new THREE.MeshStandardMaterial({
-      color: 0x0d1320,
-      metalness: 0.42,
-      roughness: 0.52,
+      color: 0x222831,
+      metalness: 0.3,
+      roughness: 0.58,
     });
 
     const glassMat = new THREE.MeshPhysicalMaterial({
-      color: 0x041022,
-      metalness: 0.18,
-      roughness: 0.05,
+      color: 0x162638,
+      metalness: 0.12,
+      roughness: 0.06,
       clearcoat: 1.0,
       clearcoatRoughness: 0.04,
       transparent: true,
-      opacity: 0.9,
+      opacity: 0.88,
     });
 
     const headlightMat = new THREE.MeshStandardMaterial({
-      color: 0xe8fdff,
-      emissive: PALETTE.electricCyan,
-      emissiveIntensity: 1.9,
-      roughness: 0.1,
+      color: 0xfffbe6,
+      emissive: 0xffe8a3,
+      emissiveIntensity: 1.25,
+      roughness: 0.12,
     });
 
     this.brakeLightMat = new THREE.MeshStandardMaterial({
-      color: 0xff4a78,
-      emissive: PALETTE.magentaAccent,
-      emissiveIntensity: 1.15,
-      roughness: 0.15,
+      color: 0xff3b3b,
+      emissive: 0xd92626,
+      emissiveIntensity: 0.9,
+      roughness: 0.18,
     });
 
     this.accentTrimMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.electricCyan,
-      emissive: PALETTE.electricCyan,
-      emissiveIntensity: 1.25,
-      metalness: 0.5,
-      roughness: 0.25,
+      color: 0xfff7e6,
+      emissive: 0xffd27d,
+      emissiveIntensity: 0.18,
+      metalness: 0.25,
+      roughness: 0.28,
     });
 
     this.rimGlowMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.vibrantTurquoise,
-      emissive: PALETTE.vibrantTurquoise,
-      emissiveIntensity: 1.25,
-      roughness: 0.2,
+      color: 0xf1f5f9,
+      emissive: 0xffd166,
+      emissiveIntensity: 0.1,
+      metalness: 0.82,
+      roughness: 0.22,
     });
 
     // 1. Sculpted Aerodynamic Main Chassis (Extruded Wedge Profile)
@@ -320,23 +321,22 @@ export class VehicleMesh {
     // 7. Twin Articulated Rear Rocket Boosters + Custom Shader Flame Plumes
     this.buildRocketBoosters(secondaryBodyMat, carbonMat);
 
-    // 8. Neon Underglow Plane (soft radial sprite illuminating road beneath car)
+    // 8. Soft Natural Ground Contact Shadow beneath the car
     this.underglowMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.electricCyan,
-      map: glowTexture,
+      color: 0xffffff,
+      map: shadowBlobTexture,
       transparent: true,
-      opacity: 0.32,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.72,
       depthWrite: false,
       side: THREE.DoubleSide,
     });
-    this.underglowMesh = new THREE.Mesh(new THREE.PlaneGeometry(3.4, 5.4), this.underglowMat);
+    this.underglowMesh = new THREE.Mesh(new THREE.PlaneGeometry(2.85, 5.1), this.underglowMat);
     this.underglowMesh.rotation.x = -Math.PI / 2;
-    this.underglowMesh.position.set(0, 0.05, 0);
+    this.underglowMesh.position.set(0, 0.04, 0);
     this.root.add(this.underglowMesh);
 
-    // Dynamic rear booster glow light illuminating the track behind the car
-    this.boostPointLight = new THREE.PointLight(PALETTE.electricCyan, 3.2, 16, 1.6);
+    // Warm golden booster exhaust light (subtle idle, bright fiery glow when firing rockets)
+    this.boostPointLight = new THREE.PointLight(PALETTE.warmOrange, 0.4, 14, 1.8);
     this.boostPointLight.position.set(0, 1.05, 3.0);
     this.chassisPivot.add(this.boostPointLight);
 
@@ -593,37 +593,31 @@ export class VehicleMesh {
     this.tier4Group.visible = tier >= 4;
 
     if (tier >= 4) {
-      this.accentTrimMat.color.setHex(PALETTE.goldenYellow);
-      this.accentTrimMat.emissive.setHex(PALETTE.warmOrange);
-      this.accentTrimMat.emissiveIntensity = 2.4;
-      this.rimGlowMat.color.setHex(PALETTE.goldenYellow);
-      this.rimGlowMat.emissive.setHex(PALETTE.goldenYellow);
-      this.underglowMat.color.setHex(PALETTE.goldenYellow);
-      this.underglowMat.opacity = 0.22;
+      this.accentTrimMat.color.setHex(0xffd43b);
+      this.accentTrimMat.emissive.setHex(0xd97706);
+      this.accentTrimMat.emissiveIntensity = 0.45;
+      this.rimGlowMat.color.setHex(0xffd43b);
+      this.rimGlowMat.emissive.setHex(0xb45309);
+      this.rimGlowMat.emissiveIntensity = 0.25;
     } else if (tier >= 3) {
-      this.accentTrimMat.color.setHex(PALETTE.magentaAccent);
-      this.accentTrimMat.emissive.setHex(PALETTE.magentaAccent);
-      this.accentTrimMat.emissiveIntensity = 1.5;
-      this.rimGlowMat.color.setHex(PALETTE.electricCyan);
-      this.rimGlowMat.emissive.setHex(PALETTE.electricCyan);
-      this.underglowMat.color.setHex(PALETTE.magentaAccent);
-      this.underglowMat.opacity = 0.18;
+      this.accentTrimMat.color.setHex(0xffa94d);
+      this.accentTrimMat.emissive.setHex(0xd97706);
+      this.accentTrimMat.emissiveIntensity = 0.3;
+      this.rimGlowMat.color.setHex(0xffe066);
+      this.rimGlowMat.emissive.setHex(0xd97706);
+      this.rimGlowMat.emissiveIntensity = 0.15;
     } else if (tier >= 2) {
-      this.accentTrimMat.color.setHex(PALETTE.vibrantTurquoise);
-      this.accentTrimMat.emissive.setHex(PALETTE.vibrantTurquoise);
-      this.accentTrimMat.emissiveIntensity = 1.4;
-      this.rimGlowMat.color.setHex(PALETTE.vibrantTurquoise);
-      this.rimGlowMat.emissive.setHex(PALETTE.vibrantTurquoise);
-      this.underglowMat.color.setHex(PALETTE.vibrantTurquoise);
-      this.underglowMat.opacity = 0.16;
+      this.accentTrimMat.color.setHex(0xfff7e6);
+      this.accentTrimMat.emissive.setHex(0xffd43b);
+      this.accentTrimMat.emissiveIntensity = 0.2;
+      this.rimGlowMat.color.setHex(0xf8fafc);
+      this.rimGlowMat.emissive.setHex(0x000000);
     } else {
-      this.accentTrimMat.color.setHex(PALETTE.electricCyan);
-      this.accentTrimMat.emissive.setHex(PALETTE.electricCyan);
-      this.accentTrimMat.emissiveIntensity = 1.25;
-      this.rimGlowMat.color.setHex(PALETTE.vibrantTurquoise);
-      this.rimGlowMat.emissive.setHex(PALETTE.vibrantTurquoise);
-      this.underglowMat.color.setHex(PALETTE.electricCyan);
-      this.underglowMat.opacity = 0.13;
+      this.accentTrimMat.color.setHex(0xfff7e6);
+      this.accentTrimMat.emissive.setHex(0x000000);
+      this.accentTrimMat.emissiveIntensity = 0.0;
+      this.rimGlowMat.color.setHex(0xe2e8f0);
+      this.rimGlowMat.emissive.setHex(0x000000);
     }
   }
 
@@ -659,9 +653,9 @@ export class VehicleMesh {
     this.boosterPivots[1].rotation.y = boosterSpread;
 
     // 4. Brake lights & booster dynamic glow
-    this.brakeLightMat.emissiveIntensity = 0.95 + anim.brakeLightIntensity * 1.9;
+    this.brakeLightMat.emissiveIntensity = 0.65 + anim.brakeLightIntensity * 1.4;
 
-    const baseFlame = anim.speedMps > 1 ? 0.35 + Math.min(0.45, anim.speedMps / 55) : 0.22;
+    const baseFlame = anim.speedMps > 1 ? 0.35 + Math.min(0.45, anim.speedMps / 55) : 0.18;
     const intensity = anim.boostActive ? 1.0 + this.currentTier * 0.12 : baseFlame;
     this.flameUniforms.uTime.value = anim.time;
     this.flameUniforms.uIntensity.value = intensity;
@@ -670,18 +664,16 @@ export class VehicleMesh {
     const flameLength = anim.boostActive
       ? 1.85 + Math.sin(anim.time * 44) * 0.18 + this.currentTier * 0.12
       : anim.speedMps > 1
-        ? 0.58 + Math.min(0.45, anim.speedMps / 45)
-        : 0.32;
-    const flameRadius = anim.boostActive ? 1.28 : 0.78;
+        ? 0.55 + Math.min(0.45, anim.speedMps / 45)
+        : 0.25;
+    const flameRadius = anim.boostActive ? 1.28 : 0.72;
 
     for (const flame of this.flameMeshes) {
       flame.scale.set(flameRadius, flameRadius, flameLength);
     }
 
-    this.boostPointLight.intensity = anim.boostActive ? 5.2 : 0.7 + Math.min(1.1, anim.speedMps / 24);
-    this.boostPointLight.color.setHex(
-      anim.boostActive ? PALETTE.warmOrange : PALETTE.electricCyan
-    );
+    this.boostPointLight.intensity = anim.boostActive ? 4.2 : 0.25;
+    this.boostPointLight.color.setHex(PALETTE.warmOrange);
   }
 
   getNozzleWorldPositions(): THREE.Vector3[] {

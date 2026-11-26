@@ -29,7 +29,7 @@ export function createInitialHudSnapshot(): HudSnapshot {
     airborne: false,
     offTrackRatio: 0,
     sectionIndex: 0,
-    sectionName: 'LAUNCH DECK',
+    sectionName: 'MEADOW LAUNCH DECK',
     preRunCountdown: 0,
     launchProgress: 0,
     runTime: 0,

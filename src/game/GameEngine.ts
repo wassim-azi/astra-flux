@@ -121,26 +121,26 @@ export class GameEngine {
       this.store.setBootProgress(0.15, 'Initializing WebGL 2 Pipeline...');
       this.initRendererAndScene();
 
-      this.store.setBootProgress(0.42, 'Generating PBR Textures & Cosmos...');
+      this.store.setBootProgress(0.42, 'Painting Meadows & Sky...');
       this.textures = createProceduralTexturePack();
       this.spline = new TrackSpline();
       this.environment = new EnvironmentBuilder(this.textures);
       this.scene.add(this.environment.root);
 
-      this.store.setBootProgress(0.7, 'Constructing Nebula Corridor...');
+      this.store.setBootProgress(0.7, 'Building Sunlit Highlands...');
       this.levelBuilder = new LevelBuilder(this.spline, this.textures);
       this.scene.add(this.levelBuilder.root);
 
       this.slingshot = new SlingshotMesh(this.spline);
       this.scene.add(this.slingshot.root);
 
-      this.vehicle = new VehicleMesh(this.textures.glowSprite);
+      this.vehicle = new VehicleMesh(this.textures.shadowBlob);
       this.scene.add(this.vehicle.root);
 
       this.particles = new ParticleSystem(this.textures.glowSprite);
       this.scene.add(this.particles.points);
 
-      this.store.setBootProgress(0.92, 'Loading Vehicle Telemetry...');
+      this.store.setBootProgress(0.92, 'Warming Up Engines...');
       this.simulation = new RunSimulation(this.spline, this.stats);
 
       this.audio.setMuted(this.saveData.settings.muted);
@@ -150,7 +150,7 @@ export class GameEngine {
 
       this.store.setSave(this.saveData);
       this.store.setHud(this.simulation.toHudSnapshot());
-      this.store.setBootProgress(1.0, 'Systems Ready');
+      this.store.setBootProgress(1.0, 'Ready to Roll!');
 
       this.attachEvents();
       this.transitionTo('MAIN_MENU');
@@ -178,7 +178,7 @@ export class GameEngine {
     this.renderer.setSize(width, height);
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    this.renderer.toneMappingExposure = 1.02;
+    this.renderer.toneMappingExposure = 1.04;
     this.renderer.shadowMap.enabled = true;
     this.renderer.shadowMap.type = THREE.PCFShadowMap;
     this.renderer.domElement.style.display = 'block';
@@ -187,28 +187,28 @@ export class GameEngine {
     this.container.appendChild(this.renderer.domElement);
 
     this.scene = new THREE.Scene();
-    this.scene.background = new THREE.Color(PALETTE.deepNavy);
-    this.scene.fog = new THREE.FogExp2(0x060d22, 0.00145);
+    this.scene.background = new THREE.Color(0x88ccf2);
+    this.scene.fog = new THREE.FogExp2(0xb8dff5, 0.00095);
 
-    // Subtle studio metallic environment reflections for clearcoated car paint & chrome
+    // Subtle glossy environment reflections for clearcoated car paint
     const pmrem = new THREE.PMREMGenerator(this.renderer);
     const envTarget = pmrem.fromScene(new RoomEnvironment(), 0.04);
     this.pmremEnvTex = envTarget.texture;
     this.scene.environment = this.pmremEnvTex;
-    this.scene.environmentIntensity = 0.3;
+    this.scene.environmentIntensity = 0.28;
     pmrem.dispose();
 
-    // Cinematic 3-point sci-fi lighting
-    const hemiLight = new THREE.HemisphereLight(0x66c4ff, 0x10142e, 0.68);
+    // Warm golden-daylight outdoor lighting (sky blue top + lush grass bounce below)
+    const hemiLight = new THREE.HemisphereLight(0xa3dcff, 0x5ca846, 1.05);
     this.scene.add(hemiLight);
 
-    this.keyLight = new THREE.DirectionalLight(0xfff1dc, 2.05);
-    this.keyLight.position.set(28, 42, 22);
+    this.keyLight = new THREE.DirectionalLight(0xfff1d0, 2.35);
+    this.keyLight.position.set(34, 52, 24);
     this.keyLight.castShadow = true;
     this.keyLight.shadow.mapSize.set(1024, 1024);
     this.keyLight.shadow.camera.near = 2;
-    this.keyLight.shadow.camera.far = 140;
-    const d = 24;
+    this.keyLight.shadow.camera.far = 150;
+    const d = 26;
     this.keyLight.shadow.camera.left = -d;
     this.keyLight.shadow.camera.right = d;
     this.keyLight.shadow.camera.top = d;
@@ -217,16 +217,16 @@ export class GameEngine {
     this.scene.add(this.keyLight);
     this.scene.add(this.keyLight.target);
 
-    const rimLight = new THREE.DirectionalLight(PALETTE.electricCyan, 0.95);
-    rimLight.position.set(-25, 18, -32);
-    this.scene.add(rimLight);
+    const warmFillLight = new THREE.DirectionalLight(0xffd7a8, 0.65);
+    warmFillLight.position.set(-28, 22, -30);
+    this.scene.add(warmFillLight);
 
     this.cameraController = new CameraController(width / height);
 
-    // Precision HDR bloom: threshold 1.18 ensures only glowing emissives bloom without hazing the sky/road
+    // Subtle sunlit bloom reserved only for bright rocket flames, sun glare, and golden sparkles
     this.composer = new EffectComposer(this.renderer);
     this.composer.addPass(new RenderPass(this.scene, this.cameraController.camera));
-    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.24, 0.36, 1.18);
+    this.bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.14, 0.3, 1.38);
     this.composer.addPass(this.bloomPass);
     this.composer.addPass(new OutputPass());
   }

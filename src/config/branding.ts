@@ -5,9 +5,9 @@
 export const BRANDING = {
   productName: 'ASTRAFLUX',
   subtitle: 'Rocket Run',
-  currencyName: 'Flux Credits',
+  currencyName: 'Coins',
   currencySymbol: '$',
-  levelName: 'NEBULA CORRIDOR',
-  levelSubtitle: 'Sector 01 · Orbital Hyperway',
+  levelName: 'SUNLIT HIGHLANDS',
+  levelSubtitle: 'Stage 01 · Cloud Meadow Valley',
   saveStorageKey: 'astraflux_save_v1',
 } as const;

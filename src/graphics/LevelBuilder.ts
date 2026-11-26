@@ -11,7 +11,6 @@ import type { TrackFrame, TrackSpline } from '../level/TrackSpline';
 import type { ProceduralTexturePack } from './ProceduralTextures';
 
 function matrixFromFrame(frame: TrackFrame): THREE.Matrix4 {
-  // Local +X = right, +Y = up, +Z = -tangent (so local -Z = forward along track)
   const m = new THREE.Matrix4();
   m.makeBasis(
     new THREE.Vector3(frame.right.x, frame.right.y, frame.right.z),
@@ -22,8 +21,9 @@ function matrixFromFrame(frame: TrackFrame): THREE.Matrix4 {
 }
 
 /**
- * Constructs the entire authored 1,200m NEBULA CORRIDOR track mesh, glowing rails,
- * ramp chevron overlays, obstacles, speed gates, coins, energy orbs, and Finish Portal.
+ * Constructs the sunlit 1,200m SUNLIT HIGHLANDS scenic viaduct highway, warm wooden/cream
+ * safety rails, roadside greenery, sunny ramp chevrons, barriers, festival speed gates,
+ * golden coins, sky boost orbs, and Festival Finish Arch.
  */
 export class LevelBuilder {
   public readonly root = new THREE.Group();
@@ -34,23 +34,23 @@ export class LevelBuilder {
   private readonly speedGateCurtains: THREE.Mesh[] = [];
   private readonly finishHaloGroup = new THREE.Group();
   private readonly rampOverlayMat: THREE.MeshBasicMaterial;
-  private readonly chasmMat: THREE.MeshBasicMaterial;
+  private readonly chasmMat: THREE.MeshStandardMaterial;
 
   constructor(spline: TrackSpline, textures: ProceduralTexturePack) {
     this.rampOverlayMat = new THREE.MeshBasicMaterial({
-      map: textures.rampEmissive,
+      map: textures.rampDiffuse,
       transparent: true,
-      opacity: 0.92,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.94,
       depthWrite: false,
     });
 
-    this.chasmMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.electricCyan,
+    this.chasmMat = new THREE.MeshStandardMaterial({
+      color: 0x5fd0f5,
+      emissive: 0x2aa8d8,
+      emissiveIntensity: 0.35,
       transparent: true,
-      opacity: 0.34,
-      blending: THREE.AdditiveBlending,
-      depthWrite: false,
+      opacity: 0.68,
+      roughness: 0.35,
       side: THREE.DoubleSide,
     });
 
@@ -68,16 +68,14 @@ export class LevelBuilder {
     const samples = spline.getAllSamples();
     const count = samples.length;
 
-    // 1. Top Continuous Drivable Road Deck
     const topPositions: number[] = [];
     const topNormals: number[] = [];
     const topUvs: number[] = [];
     const topIndices: number[] = [];
 
-    // 2. Structural Underside Armored Hull + Side Skirt Walls
     const hullPositions: number[] = [];
     const hullIndices: number[] = [];
-    const deckThickness = 1.15;
+    const deckThickness = 1.25;
 
     for (let i = 0; i < count; i++) {
       const f = samples[i];
@@ -93,17 +91,16 @@ export class LevelBuilder {
 
       topPositions.push(lx, ly, lz, rx, ry, rz);
       topNormals.push(f.up.x, f.up.y, f.up.z, f.up.x, f.up.y, f.up.z);
-      const vCoord = f.distance / 12.0; // crisp repeating metallic panel every 12m
+      const vCoord = f.distance / 12.0;
       topUvs.push(0, vCoord, 1, vCoord);
 
-      // Hull cross-section: top-left(0), top-right(1), bottom-right(2), bottom-left(3)
-      const brx = rx - f.up.x * deckThickness - f.right.x * 0.7;
-      const bry = ry - f.up.y * deckThickness - f.right.y * 0.7;
-      const brz = rz - f.up.z * deckThickness - f.right.z * 0.7;
+      const brx = rx - f.up.x * deckThickness - f.right.x * 0.65;
+      const bry = ry - f.up.y * deckThickness - f.right.y * 0.65;
+      const brz = rz - f.up.z * deckThickness - f.right.z * 0.65;
 
-      const blx = lx - f.up.x * deckThickness + f.right.x * 0.7;
-      const bly = ly - f.up.y * deckThickness + f.right.y * 0.7;
-      const blz = lz - f.up.z * deckThickness + f.right.z * 0.7;
+      const blx = lx - f.up.x * deckThickness + f.right.x * 0.65;
+      const bly = ly - f.up.y * deckThickness + f.right.y * 0.65;
+      const blz = lz - f.up.z * deckThickness + f.right.z * 0.65;
 
       hullPositions.push(lx, ly, lz, rx, ry, rz, brx, bry, brz, blx, bly, blz);
 
@@ -116,11 +113,8 @@ export class LevelBuilder {
 
         const h0 = i * 4;
         const h1 = h0 + 4;
-        // Right side wall
         hullIndices.push(h0 + 1, h0 + 2, h1 + 1, h0 + 2, h1 + 2, h1 + 1);
-        // Left side wall
         hullIndices.push(h0 + 3, h0 + 0, h1 + 3, h0 + 0, h1 + 0, h1 + 3);
-        // Bottom face
         hullIndices.push(h0 + 2, h0 + 3, h1 + 2, h0 + 3, h1 + 3, h1 + 2);
       }
     }
@@ -134,11 +128,11 @@ export class LevelBuilder {
     const topMat = new THREE.MeshStandardMaterial({
       map: textures.trackDiffuse,
       emissiveMap: textures.trackEmissive,
-      emissive: new THREE.Color(0xffffff),
-      emissiveIntensity: 1.05,
+      emissive: new THREE.Color(0xfff0c0),
+      emissiveIntensity: 0.25,
       roughnessMap: textures.trackRoughness,
-      roughness: 0.56,
-      metalness: 0.38,
+      roughness: 0.82,
+      metalness: 0.05,
     });
     const topMesh = new THREE.Mesh(topGeo, topMat);
     topMesh.receiveShadow = true;
@@ -149,15 +143,16 @@ export class LevelBuilder {
     hullGeo.setIndex(hullIndices);
     hullGeo.computeVertexNormals();
 
+    // Warm sunlit sandstone/cream viaduct girder underside
     const hullMat = new THREE.MeshStandardMaterial({
-      color: 0x0e1930,
-      metalness: 0.78,
-      roughness: 0.4,
+      color: 0xd8cbb2,
+      roughness: 0.85,
+      metalness: 0.05,
     });
     const hullMesh = new THREE.Mesh(hullGeo, hullMat);
     this.root.add(hullMesh);
 
-    // Glowing plasma chasm energy overlay (624m - 662m)
+    // Sunlit sky-bridge deck beneath the Mega Ramp jump (624m - 662m)
     const chasmPositions: number[] = [];
     const chasmIndices: number[] = [];
     let cIdx = 0;
@@ -181,25 +176,51 @@ export class LevelBuilder {
     const chasmGeo = new THREE.BufferGeometry();
     chasmGeo.setAttribute('position', new THREE.Float32BufferAttribute(chasmPositions, 3));
     chasmGeo.setIndex(chasmIndices);
+    chasmGeo.computeVertexNormals();
     this.root.add(new THREE.Mesh(chasmGeo, this.chasmMat));
+
+    // Scenic viaduct stone support pillars connecting the elevated highway into the green valley below
+    const pillarSpots: TrackFrame[] = [];
+    for (let d = 25; d <= TRACK_CONFIG.totalLength; d += 48) {
+      pillarSpots.push(spline.getFrameAtDistance(d));
+    }
+    const pillarGeo = new THREE.CylinderGeometry(1.15, 1.65, 36, 8);
+    const pillarMat = new THREE.MeshStandardMaterial({
+      color: 0xcabca0,
+      roughness: 0.9,
+    });
+    const pillarInst = new THREE.InstancedMesh(pillarGeo, pillarMat, pillarSpots.length);
+    const dummy = new THREE.Object3D();
+    pillarSpots.forEach((f, idx) => {
+      dummy.position.set(f.position.x, f.position.y - 19, f.position.z);
+      dummy.rotation.set(0, 0, 0);
+      dummy.scale.set(1, 1, 1);
+      dummy.updateMatrix();
+      pillarInst.setMatrixAt(idx, dummy.matrix);
+    });
+    pillarInst.instanceMatrix.needsUpdate = true;
+    this.root.add(pillarInst);
   }
 
   private buildSafetyRailsAndStanchions(spline: TrackSpline): void {
     const samples = spline.getAllSamples();
-    const railMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.electricCyan,
-      emissive: PALETTE.electricCyan,
-      emissiveIntensity: 1.8,
-      metalness: 0.5,
-      roughness: 0.25,
+    const woodPostMat = new THREE.MeshStandardMaterial({
+      color: 0x9c6644,
+      roughness: 0.85,
     });
-    const postMat = new THREE.MeshStandardMaterial({
-      color: 0x1c2f54,
-      metalness: 0.85,
-      roughness: 0.28,
+    const lanternCapMat = new THREE.MeshStandardMaterial({
+      color: PALETTE.goldenYellow,
+      emissive: PALETTE.warmOrange,
+      emissiveIntensity: 0.65,
+      roughness: 0.3,
+    });
+    const hedgeMat = new THREE.MeshStandardMaterial({
+      color: 0x4db848,
+      roughness: 0.88,
+      flatShading: true,
     });
 
-    // Continuous glowing edge rail strips along railed segments
+    // Warm cream-white scenic guardrail beam along railed segments
     const railPositions: number[] = [];
     const railIndices: number[] = [];
     let vertCursor = 0;
@@ -217,14 +238,13 @@ export class LevelBuilder {
         const by = f.position.y + f.right.y * edgeOffset;
         const bz = f.position.z + f.right.z * edgeOffset;
 
-        // Low curb ribbon (height 0.14m -> 0.52m)
         railPositions.push(
-          bx + f.up.x * 0.18,
-          by + f.up.y * 0.18,
-          bz + f.up.z * 0.18,
-          bx + f.up.x * 0.46,
-          by + f.up.y * 0.46,
-          bz + f.up.z * 0.46
+          bx + f.up.x * 0.24,
+          by + f.up.y * 0.24,
+          bz + f.up.z * 0.24,
+          bx + f.up.x * 0.58,
+          by + f.up.y * 0.58,
+          bz + f.up.z * 0.58
         );
 
         if (runOpen) {
@@ -240,49 +260,64 @@ export class LevelBuilder {
     railGeo.setAttribute('position', new THREE.Float32BufferAttribute(railPositions, 3));
     railGeo.setIndex(railIndices);
     railGeo.computeVertexNormals();
-    const railMesh = new THREE.Mesh(railGeo, new THREE.MeshStandardMaterial({
-      color: PALETTE.electricCyan,
-      emissive: PALETTE.electricCyan,
-      emissiveIntensity: 1.8,
-      side: THREE.DoubleSide,
-      roughness: 0.25,
-    }));
+    const railMesh = new THREE.Mesh(
+      railGeo,
+      new THREE.MeshStandardMaterial({
+        color: 0xfff8eb,
+        roughness: 0.55,
+        side: THREE.DoubleSide,
+      })
+    );
     this.root.add(railMesh);
 
-    // Instanced futuristic light stanchions flanking the highway every 22m
+    // Warm wooden posts, golden lantern caps, and lush leafy shrubs along the roadside!
     const postPositions: Array<{ frame: TrackFrame; side: number }> = [];
-    for (let d = 18; d <= TRACK_CONFIG.totalLength; d += 22) {
+    for (let d = 16; d <= TRACK_CONFIG.totalLength; d += 20) {
       const f = spline.getFrameAtDistance(d);
       if (!f.hasRails) continue;
       postPositions.push({ frame: f, side: -1 }, { frame: f, side: 1 });
     }
 
-    const postGeo = new THREE.BoxGeometry(0.28, 1.35, 0.46);
-    const postInst = new THREE.InstancedMesh(postGeo, postMat, postPositions.length);
-    const capGeo = new THREE.BoxGeometry(0.32, 0.24, 0.52);
-    const capInst = new THREE.InstancedMesh(capGeo, railMat, postPositions.length);
+    const postGeo = new THREE.BoxGeometry(0.28, 1.05, 0.32);
+    const postInst = new THREE.InstancedMesh(postGeo, woodPostMat, postPositions.length);
+    const capGeo = new THREE.SphereGeometry(0.18, 8, 8);
+    const capInst = new THREE.InstancedMesh(capGeo, lanternCapMat, postPositions.length);
+    const bushGeo = new THREE.IcosahedronGeometry(0.68, 1);
+    const bushInst = new THREE.InstancedMesh(bushGeo, hedgeMat, postPositions.length);
 
     const dummy = new THREE.Object3D();
     postPositions.forEach(({ frame, side }, idx) => {
-      const offset = side * (frame.width * 0.5 + 0.05);
+      const offset = side * (frame.width * 0.5 + 0.04);
       dummy.position.set(
-        frame.position.x + frame.right.x * offset + frame.up.x * 0.55,
-        frame.position.y + frame.right.y * offset + frame.up.y * 0.55,
-        frame.position.z + frame.right.z * offset + frame.up.z * 0.55
+        frame.position.x + frame.right.x * offset + frame.up.x * 0.45,
+        frame.position.y + frame.right.y * offset + frame.up.y * 0.45,
+        frame.position.z + frame.right.z * offset + frame.up.z * 0.45
       );
       dummy.setRotationFromMatrix(matrixFromFrame(frame));
+      dummy.scale.set(1, 1, 1);
       dummy.updateMatrix();
       postInst.setMatrixAt(idx, dummy.matrix);
 
-      dummy.position.addScaledVector(new THREE.Vector3(frame.up.x, frame.up.y, frame.up.z), 0.72);
+      dummy.position.addScaledVector(new THREE.Vector3(frame.up.x, frame.up.y, frame.up.z), 0.58);
       dummy.updateMatrix();
       capInst.setMatrixAt(idx, dummy.matrix);
+
+      // Cute sunlit leafy bush nestled right outside the railing
+      const bushOffset = side * (frame.width * 0.5 + 0.52);
+      dummy.position.set(
+        frame.position.x + frame.right.x * bushOffset + frame.up.x * 0.15,
+        frame.position.y + frame.right.y * bushOffset + frame.up.y * 0.15,
+        frame.position.z + frame.right.z * bushOffset + frame.up.z * 0.15
+      );
+      dummy.scale.set(1.0, 0.85, 1.25);
+      dummy.updateMatrix();
+      bushInst.setMatrixAt(idx, dummy.matrix);
     });
 
     postInst.instanceMatrix.needsUpdate = true;
     capInst.instanceMatrix.needsUpdate = true;
-    this.root.add(postInst);
-    this.root.add(capInst);
+    bushInst.instanceMatrix.needsUpdate = true;
+    this.root.add(postInst, capInst, bushInst);
   }
 
   private buildRampChevronOverlays(spline: TrackSpline): void {
@@ -326,27 +361,33 @@ export class LevelBuilder {
   }
 
   private buildObstacles(spline: TrackSpline): void {
-    const armorMat = new THREE.MeshStandardMaterial({
-      color: 0x1b243b,
-      metalness: 0.8,
-      roughness: 0.3,
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0x8f5b3a,
+      roughness: 0.82,
     });
-    const hazardMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.warmOrange,
+    const coralHazardMat = new THREE.MeshStandardMaterial({
+      color: 0xf04848,
+      roughness: 0.4,
+    });
+    const creamStripeMat = new THREE.MeshStandardMaterial({
+      color: 0xfff8e8,
+      roughness: 0.45,
+    });
+    const amberBeaconMat = new THREE.MeshStandardMaterial({
+      color: PALETTE.goldenYellow,
       emissive: PALETTE.warmOrange,
-      emissiveIntensity: 2.2,
-      roughness: 0.2,
-    });
-    const energyShieldMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.magentaAccent,
-      transparent: true,
-      opacity: 0.62,
-      blending: THREE.AdditiveBlending,
-      side: THREE.DoubleSide,
+      emissiveIntensity: 0.85,
+      roughness: 0.25,
     });
 
     for (const obs of LEVEL_OBSTACLES) {
-      const group = this.createObstacleGroup(obs, armorMat, hazardMat, energyShieldMat);
+      const group = this.createObstacleGroup(
+        obs,
+        woodMat,
+        coralHazardMat,
+        creamStripeMat,
+        amberBeaconMat
+      );
       const f = spline.getFrameAtDistance(obs.distance);
       const pos = spline.toWorldPosition(obs.distance, obs.lateralOffset, 0);
       group.position.set(pos.x, pos.y, pos.z);
@@ -358,85 +399,78 @@ export class LevelBuilder {
 
   private createObstacleGroup(
     obs: ObstacleDef,
-    armorMat: THREE.Material,
-    hazardMat: THREE.Material,
-    energyShieldMat: THREE.Material
+    woodMat: THREE.Material,
+    coralMat: THREE.Material,
+    creamMat: THREE.Material,
+    amberMat: THREE.Material
   ): THREE.Group {
     const g = new THREE.Group();
     const fullW = obs.halfWidth * 2;
 
     if (obs.kind === 'pylon') {
-      // Armored sci-fi hazard monolith pylon
-      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.95, 1.15, 0.45, 6), armorMat);
-      base.position.y = 0.22;
+      // Friendly giant striped highway cone / hazard barrel bollard
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.92, 1.05, 0.35, 10), woodMat);
+      base.position.y = 0.18;
       base.castShadow = true;
       g.add(base);
 
-      const core = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.72, obs.height, 6), armorMat);
-      core.position.y = obs.height * 0.5;
-      core.castShadow = true;
-      g.add(core);
+      const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.78, obs.height * 0.86, 12), coralMat);
+      barrel.position.y = obs.height * 0.48;
+      barrel.castShadow = true;
+      g.add(barrel);
 
-      const ring1 = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.08, 8, 16), hazardMat);
-      ring1.rotation.x = Math.PI / 2;
-      ring1.position.y = obs.height * 0.45;
-      g.add(ring1);
+      const stripe = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.74, 0.38, 12), creamMat);
+      stripe.position.y = obs.height * 0.5;
+      g.add(stripe);
 
-      const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.08, 8, 16), hazardMat);
-      ring2.rotation.x = Math.PI / 2;
-      ring2.position.y = obs.height * 0.82;
-      g.add(ring2);
+      const beacon = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 10), amberMat);
+      beacon.position.y = obs.height * 0.96;
+      g.add(beacon);
     } else {
-      // Holographic plasma road barrier between two heavy emitter posts
+      // Crisp coral-red & cream wooden roadblock sawhorse barrier
       for (const side of [-1, 1]) {
-        const post = new THREE.Mesh(
-          new THREE.BoxGeometry(0.42, obs.height, 0.65),
-          armorMat
-        );
+        const post = new THREE.Mesh(new THREE.BoxGeometry(0.32, obs.height, 0.45), woodMat);
         post.position.set(side * (obs.halfWidth - 0.18), obs.height * 0.5, 0);
         post.castShadow = true;
         g.add(post);
 
-        const cap = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.18, 0.7), hazardMat);
-        cap.position.set(side * (obs.halfWidth - 0.18), obs.height + 0.06, 0);
+        const cap = new THREE.Mesh(new THREE.SphereGeometry(0.18, 8, 8), amberMat);
+        cap.position.set(side * (obs.halfWidth - 0.18), obs.height + 0.12, 0);
         g.add(cap);
       }
 
-      const shield = new THREE.Mesh(
-        new THREE.PlaneGeometry(fullW - 0.4, obs.height * 0.72),
-        energyShieldMat
-      );
-      shield.position.y = obs.height * 0.54;
-      g.add(shield);
+      const upperPlank = new THREE.Mesh(new THREE.BoxGeometry(fullW, 0.38, 0.2), coralMat);
+      upperPlank.position.y = obs.height * 0.74;
+      upperPlank.castShadow = true;
+      g.add(upperPlank);
 
-      const crossbar = new THREE.Mesh(
-        new THREE.BoxGeometry(fullW - 0.25, 0.16, 0.18),
-        hazardMat
-      );
-      crossbar.position.y = obs.height * 0.54;
-      g.add(crossbar);
+      const creamBand = new THREE.Mesh(new THREE.BoxGeometry(fullW * 0.52, 0.39, 0.22), creamMat);
+      creamBand.position.y = obs.height * 0.74;
+      g.add(creamBand);
+
+      const lowerPlank = new THREE.Mesh(new THREE.BoxGeometry(fullW, 0.28, 0.18), creamMat);
+      lowerPlank.position.y = obs.height * 0.34;
+      g.add(lowerPlank);
     }
 
     return g;
   }
 
   private buildSpeedGates(spline: TrackSpline): void {
-    const frameMat = new THREE.MeshStandardMaterial({
-      color: 0x162947,
-      metalness: 0.85,
-      roughness: 0.25,
+    const woodMat = new THREE.MeshStandardMaterial({
+      color: 0xfff8eb,
+      roughness: 0.45,
     });
-    const glowMat = new THREE.MeshStandardMaterial({
+    const leafMat = new THREE.MeshStandardMaterial({
       color: PALETTE.vibrantTurquoise,
-      emissive: PALETTE.vibrantTurquoise,
-      emissiveIntensity: 2.6,
-      roughness: 0.15,
+      emissive: 0x16a34a,
+      emissiveIntensity: 0.35,
+      roughness: 0.35,
     });
     const curtainMat = new THREE.MeshBasicMaterial({
-      color: PALETTE.vibrantTurquoise,
+      color: 0x5eead4,
       transparent: true,
-      opacity: 0.26,
-      blending: THREE.AdditiveBlending,
+      opacity: 0.22,
       side: THREE.DoubleSide,
       depthWrite: false,
     });
@@ -452,22 +486,18 @@ export class LevelBuilder {
       const h = 3.8;
 
       for (const side of [-1, 1]) {
-        const leg = new THREE.Mesh(new THREE.BoxGeometry(0.36, h, 0.6), frameMat);
+        const leg = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.24, h, 8), woodMat);
         leg.position.set(side * w, h * 0.5, 0);
         g.add(leg);
 
-        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.14, h * 0.86, 0.68), glowMat);
-        strip.position.set(side * (w - 0.16), h * 0.5, 0);
+        const strip = new THREE.Mesh(new THREE.BoxGeometry(0.16, h * 0.8, 0.34), leafMat);
+        strip.position.set(side * (w - 0.14), h * 0.5, 0);
         g.add(strip);
       }
 
-      const topBar = new THREE.Mesh(new THREE.BoxGeometry(w * 2 + 0.5, 0.36, 0.62), frameMat);
-      topBar.position.set(0, h, 0);
-      g.add(topBar);
-
-      const topGlow = new THREE.Mesh(new THREE.BoxGeometry(w * 1.9, 0.14, 0.68), glowMat);
-      topGlow.position.set(0, h - 0.18, 0);
-      g.add(topGlow);
+      const topBanner = new THREE.Mesh(new THREE.BoxGeometry(w * 2 + 0.5, 0.46, 0.36), leafMat);
+      topBanner.position.set(0, h, 0);
+      g.add(topBanner);
 
       const curtain = new THREE.Mesh(new THREE.PlaneGeometry(w * 1.9, h * 0.88), curtainMat);
       curtain.position.set(0, h * 0.48, 0);
@@ -480,22 +510,22 @@ export class LevelBuilder {
 
   private buildCoins(spline: TrackSpline): void {
     const coinMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.goldenYellow,
-      emissive: PALETTE.warmOrange,
-      emissiveIntensity: 0.95,
-      metalness: 0.92,
-      roughness: 0.18,
+      color: 0xffca28,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.45,
+      metalness: 0.82,
+      roughness: 0.22,
     });
     const coreMat = new THREE.MeshStandardMaterial({
       color: 0xfff8d6,
-      emissive: PALETTE.goldenYellow,
-      emissiveIntensity: 2.2,
-      roughness: 0.1,
+      emissive: 0xffc93c,
+      emissiveIntensity: 0.75,
+      roughness: 0.18,
     });
 
-    const outerGeo = new THREE.CylinderGeometry(0.55, 0.55, 0.14, 8);
+    const outerGeo = new THREE.CylinderGeometry(0.56, 0.56, 0.15, 12);
     outerGeo.rotateX(Math.PI / 2);
-    const coreGeo = new THREE.OctahedronGeometry(0.26, 0);
+    const coreGeo = new THREE.OctahedronGeometry(0.24, 0);
 
     for (const coin of LEVEL_COINS) {
       const g = new THREE.Group();
@@ -515,20 +545,20 @@ export class LevelBuilder {
 
   private buildEnergyOrbs(spline: TrackSpline): void {
     const coreMat = new THREE.MeshStandardMaterial({
-      color: 0xffffff,
-      emissive: PALETTE.electricCyan,
-      emissiveIntensity: 3.0,
-      roughness: 0.1,
+      color: 0xfff9e6,
+      emissive: 0x38bdf8,
+      emissiveIntensity: 1.15,
+      roughness: 0.15,
     });
     const ringMat = new THREE.MeshStandardMaterial({
-      color: PALETTE.magentaAccent,
-      emissive: PALETTE.magentaAccent,
-      emissiveIntensity: 2.3,
-      roughness: 0.15,
+      color: PALETTE.warmOrange,
+      emissive: PALETTE.warmOrange,
+      emissiveIntensity: 0.8,
+      roughness: 0.25,
     });
 
     const coreGeo = new THREE.OctahedronGeometry(0.46, 0);
-    const ringGeo = new THREE.TorusGeometry(0.76, 0.065, 8, 22);
+    const ringGeo = new THREE.TorusGeometry(0.74, 0.07, 8, 22);
 
     for (const orb of LEVEL_ENERGY_ORBS) {
       const g = new THREE.Group();
@@ -554,65 +584,67 @@ export class LevelBuilder {
     portalGroup.position.set(f.position.x, f.position.y, f.position.z);
     portalGroup.setRotationFromMatrix(matrixFromFrame(f));
 
-    const towerMat = new THREE.MeshStandardMaterial({
-      color: 0x152544,
-      metalness: 0.88,
-      roughness: 0.22,
+    const timberMat = new THREE.MeshStandardMaterial({
+      color: 0xfff7e6,
+      roughness: 0.5,
     });
-    const goldGlow = new THREE.MeshStandardMaterial({
+    const goldMat = new THREE.MeshStandardMaterial({
       color: PALETTE.goldenYellow,
-      emissive: PALETTE.goldenYellow,
-      emissiveIntensity: 2.8,
+      emissive: 0xd97706,
+      emissiveIntensity: 0.6,
+      metalness: 0.7,
+      roughness: 0.25,
     });
-    const cyanGlow = new THREE.MeshStandardMaterial({
+    const coralMat = new THREE.MeshStandardMaterial({
+      color: 0xf04848,
+      roughness: 0.45,
+    });
+    const emeraldMat = new THREE.MeshStandardMaterial({
       color: PALETTE.vibrantTurquoise,
-      emissive: PALETTE.vibrantTurquoise,
-      emissiveIntensity: 2.8,
+      roughness: 0.45,
     });
 
-    // Twin towering illuminated finish spires
+    // Twin cheerful Festival Finish Arch towers
     for (const side of [-1, 1]) {
-      const spire = new THREE.Mesh(new THREE.BoxGeometry(1.5, 13.5, 2.2), towerMat);
-      spire.position.set(side * 6.5, 6.75, 0);
+      const spire = new THREE.Mesh(new THREE.BoxGeometry(1.4, 13.0, 1.8), timberMat);
+      spire.position.set(side * 6.5, 6.5, 0);
+      spire.castShadow = true;
       portalGroup.add(spire);
 
-      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 12.2, 2.4), cyanGlow);
-      strip.position.set(side * 5.7, 6.5, 0);
-      portalGroup.add(strip);
+      const stripe = new THREE.Mesh(new THREE.BoxGeometry(0.45, 11.8, 1.9), coralMat);
+      stripe.position.set(side * 5.75, 6.4, 0);
+      portalGroup.add(stripe);
 
-      const beacon = new THREE.Mesh(new THREE.OctahedronGeometry(1.1, 0), goldGlow);
-      beacon.position.set(side * 6.5, 14.4, 0);
-      portalGroup.add(beacon);
+      const finial = new THREE.Mesh(new THREE.OctahedronGeometry(1.05, 0), goldMat);
+      finial.position.set(side * 6.5, 14.0, 0);
+      portalGroup.add(finial);
     }
 
-    // Overhead victory arch & rotating energy halo
-    const arch = new THREE.Mesh(new THREE.BoxGeometry(14.8, 1.4, 2.0), towerMat);
-    arch.position.set(0, 12.6, 0);
+    const arch = new THREE.Mesh(new THREE.BoxGeometry(14.8, 1.6, 1.8), emeraldMat);
+    arch.position.set(0, 12.4, 0);
     portalGroup.add(arch);
 
-    const archGlow = new THREE.Mesh(new THREE.BoxGeometry(13.2, 0.35, 2.2), goldGlow);
-    archGlow.position.set(0, 11.9, 0);
-    portalGroup.add(archGlow);
+    const archGold = new THREE.Mesh(new THREE.BoxGeometry(13.4, 0.38, 1.95), goldMat);
+    archGold.position.set(0, 11.6, 0);
+    portalGroup.add(archGold);
 
-    this.finishHaloGroup.position.set(0, 6.4, 0);
-    const haloOuter = new THREE.Mesh(new THREE.TorusGeometry(5.8, 0.24, 10, 42), cyanGlow);
-    const haloInner = new THREE.Mesh(new THREE.TorusGeometry(4.9, 0.16, 10, 36), goldGlow);
+    this.finishHaloGroup.position.set(0, 6.8, 0);
+    const haloOuter = new THREE.Mesh(new THREE.TorusGeometry(5.6, 0.22, 10, 40), goldMat);
+    const haloInner = new THREE.Mesh(new THREE.TorusGeometry(4.8, 0.16, 10, 36), coralMat);
     this.finishHaloGroup.add(haloOuter, haloInner);
     portalGroup.add(this.finishHaloGroup);
 
-    // Translucent holographic finish curtain
     const curtain = new THREE.Mesh(
-      new THREE.PlaneGeometry(11.6, 11.4),
+      new THREE.PlaneGeometry(11.6, 11.0),
       new THREE.MeshBasicMaterial({
-        color: PALETTE.vibrantTurquoise,
+        color: 0xffe066,
         transparent: true,
-        opacity: 0.22,
-        blending: THREE.AdditiveBlending,
+        opacity: 0.16,
         side: THREE.DoubleSide,
         depthWrite: false,
       })
     );
-    curtain.position.set(0, 5.8, 0);
+    curtain.position.set(0, 5.6, 0);
     portalGroup.add(curtain);
 
     this.root.add(portalGroup);
@@ -632,7 +664,7 @@ export class LevelBuilder {
     const mesh = this.obstacleMeshes.get(id);
     if (mesh) {
       mesh.scale.set(1, 0.25, 1);
-      mesh.rotation.x = 0.4;
+      mesh.rotation.x = 0.45;
     }
   }
 
@@ -650,15 +682,12 @@ export class LevelBuilder {
   }
 
   update(time: number, dt: number): void {
-    // Scroll ramp launch chevrons forward
     if (this.rampOverlayMat.map) {
       this.rampOverlayMat.map.offset.y = -(time * 2.2) % 1;
     }
 
-    // Pulse chasm energy deck
-    this.chasmMat.opacity = 0.26 + 0.12 * Math.sin(time * 4.2);
+    this.chasmMat.opacity = 0.58 + 0.1 * Math.sin(time * 3.2);
 
-    // Spin & bob coins
     for (const coin of this.coinMeshes.values()) {
       if (!coin.visible) continue;
       coin.rotation.y += dt * 3.0;
@@ -667,7 +696,6 @@ export class LevelBuilder {
       coin.position.y = baseY + Math.sin(time * 3.4 + phase) * 0.18;
     }
 
-    // Spin gyroscope energy orbs
     for (const orb of this.orbMeshes.values()) {
       if (!orb.visible) continue;
       orb.rotation.y += dt * 2.4;
@@ -677,13 +705,11 @@ export class LevelBuilder {
       orb.position.y = baseY + Math.sin(time * 4.2 + phase) * 0.22;
     }
 
-    // Pulse speed gate curtains
     for (let i = 0; i < this.speedGateCurtains.length; i++) {
       const mat = this.speedGateCurtains[i].material as THREE.MeshBasicMaterial;
-      mat.opacity = 0.2 + 0.12 * Math.sin(time * 6.0 + i);
+      mat.opacity = 0.16 + 0.08 * Math.sin(time * 5.0 + i);
     }
 
-    // Rotate Finish Portal halo
-    this.finishHaloGroup.rotation.z = time * 0.9;
+    this.finishHaloGroup.rotation.z = time * 0.8;
   }
 }

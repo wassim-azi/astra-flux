@@ -4,10 +4,10 @@ export interface ProceduralTexturePack {
   trackDiffuse: THREE.CanvasTexture;
   trackEmissive: THREE.CanvasTexture;
   trackRoughness: THREE.CanvasTexture;
-  rampEmissive: THREE.CanvasTexture;
-  planetDiffuse: THREE.CanvasTexture;
-  planetRing: THREE.CanvasTexture;
+  rampDiffuse: THREE.CanvasTexture;
+  grassDiffuse: THREE.CanvasTexture;
   glowSprite: THREE.CanvasTexture;
+  shadowBlob: THREE.CanvasTexture;
   dispose: () => void;
 }
 
@@ -30,116 +30,70 @@ function createTrackTextures(): {
   const w = 512;
   const h = 512;
 
-  // 1. Track Albedo (brushed metallic navy/slate deck with lane markings)
+  // 1. Sunlit scenic highway asphalt with cheerful red/white racing curbs & lush grass shoulders
   const [diffCanvas, dCtx] = makeCanvas(w, h);
-  const grad = dCtx.createLinearGradient(0, 0, w, 0);
-  grad.addColorStop(0, '#0a162c');
-  grad.addColorStop(0.08, '#142646');
-  grad.addColorStop(0.5, '#192a4a');
-  grad.addColorStop(0.92, '#142646');
-  grad.addColorStop(1, '#0a162c');
-  dCtx.fillStyle = grad;
+  const roadGrad = dCtx.createLinearGradient(0, 0, w, 0);
+  roadGrad.addColorStop(0.0, '#4caf50');
+  roadGrad.addColorStop(0.06, '#5ec458');
+  roadGrad.addColorStop(0.08, '#454c57');
+  roadGrad.addColorStop(0.5, '#4f5764');
+  roadGrad.addColorStop(0.92, '#454c57');
+  roadGrad.addColorStop(0.94, '#5ec458');
+  roadGrad.addColorStop(1.0, '#4caf50');
+  dCtx.fillStyle = roadGrad;
   dCtx.fillRect(0, 0, w, h);
 
-  // Subtle metallic panel seams & micro brushed lines
-  dCtx.strokeStyle = 'rgba(130, 195, 255, 0.11)';
-  dCtx.lineWidth = 2;
-  for (let y = 0; y < h; y += 64) {
-    dCtx.beginPath();
-    dCtx.moveTo(0, y);
-    dCtx.lineTo(w, y);
-    dCtx.stroke();
-  }
-  dCtx.strokeStyle = 'rgba(0, 0, 0, 0.25)';
-  dCtx.lineWidth = 3;
-  dCtx.beginPath();
-  dCtx.moveTo(w * 0.22, 0);
-  dCtx.lineTo(w * 0.22, h);
-  dCtx.moveTo(w * 0.78, 0);
-  dCtx.lineTo(w * 0.78, h);
-  dCtx.stroke();
-
-  // Center brushed carbon weave texture
-  dCtx.fillStyle = 'rgba(255, 255, 255, 0.025)';
-  for (let y = 0; y < h; y += 16) {
-    for (let x = 64; x < w - 64; x += 16) {
-      if (((x + y) / 16) % 2 === 0) {
-        dCtx.fillRect(x, y, 8, 8);
-      }
-    }
+  // Subtle warm sunlit asphalt micro-grain
+  for (let i = 0; i < 1600; i++) {
+    const gx = 44 + ((i * 73) % (w - 88));
+    const gy = (i * 137) % h;
+    dCtx.fillStyle = i % 2 === 0 ? 'rgba(255, 250, 235, 0.045)' : 'rgba(20, 24, 32, 0.06)';
+    dCtx.fillRect(gx, gy, 4, 4);
   }
 
-  // Edge shoulder trim bands
-  dCtx.fillStyle = '#0e8fb8';
-  dCtx.fillRect(14, 0, 14, h);
-  dCtx.fillRect(w - 28, 0, 14, h);
+  // Cheerful coral-red & warm-cream alternating racing rumble curbs on both edges
+  const curbWidth = 20;
+  const segmentH = 64;
+  for (let y = 0; y < h; y += segmentH) {
+    const isRed = (y / segmentH) % 2 === 0;
+    dCtx.fillStyle = isRed ? '#ef5350' : '#fff8e7';
+    dCtx.fillRect(30, y, curbWidth, segmentH);
+    dCtx.fillRect(w - 30 - curbWidth, y, curbWidth, segmentH);
+  }
 
-  // Subtle center lane paint
-  dCtx.fillStyle = 'rgba(20, 241, 198, 0.65)';
+  // Crisp warm-cream solid inner shoulder lines
+  dCtx.fillStyle = '#fff9ec';
+  dCtx.fillRect(58, 0, 8, h);
+  dCtx.fillRect(w - 66, 0, 8, h);
+
+  // Warm sunlit golden-amber dashed center stripe
+  dCtx.fillStyle = '#ffd152';
   for (let y = 24; y < h; y += 128) {
-    dCtx.fillRect(w * 0.5 - 5, y, 10, 66);
+    dCtx.fillRect(w * 0.5 - 6, y, 12, 68);
   }
 
-  // Subtle forward chevrons down the center
-  dCtx.strokeStyle = 'rgba(0, 229, 255, 0.26)';
-  dCtx.lineWidth = 6;
-  for (let y = 96; y < h; y += 256) {
-    dCtx.beginPath();
-    dCtx.moveTo(w * 0.34, y + 36);
-    dCtx.lineTo(w * 0.5, y);
-    dCtx.lineTo(w * 0.66, y + 36);
-    dCtx.stroke();
+  // Subtle cream lane guide dashes
+  dCtx.fillStyle = 'rgba(255, 250, 236, 0.35)';
+  for (let y = 40; y < h; y += 128) {
+    dCtx.fillRect(w * 0.28 - 3, y, 6, 44);
+    dCtx.fillRect(w * 0.72 - 3, y, 6, 44);
   }
 
-  // 2. Track Emissive (glowing cyan edges + dashed center + faint lane strips)
+  // 2. Very subtle warm road-stud emissive (keeps daylight natural & glare-free)
   const [emCanvas, eCtx] = makeCanvas(w, h);
   eCtx.fillStyle = '#000000';
   eCtx.fillRect(0, 0, w, h);
-
-  // Bright cyan edge light rails
-  const leftGlow = eCtx.createLinearGradient(0, 0, 44, 0);
-  leftGlow.addColorStop(0, '#000000');
-  leftGlow.addColorStop(0.45, '#00e5ff');
-  leftGlow.addColorStop(0.65, '#9ff7ff');
-  leftGlow.addColorStop(1, '#000000');
-  eCtx.fillStyle = leftGlow;
-  eCtx.fillRect(0, 0, 44, h);
-
-  const rightGlow = eCtx.createLinearGradient(w - 44, 0, w, 0);
-  rightGlow.addColorStop(0, '#000000');
-  rightGlow.addColorStop(0.35, '#9ff7ff');
-  rightGlow.addColorStop(0.55, '#00e5ff');
-  rightGlow.addColorStop(1, '#000000');
-  eCtx.fillStyle = rightGlow;
-  eCtx.fillRect(w - 44, 0, 44, h);
-
-  // Dashed turquoise centerline glow
-  eCtx.fillStyle = '#14f1c6';
+  eCtx.fillStyle = '#554116';
   for (let y = 24; y < h; y += 128) {
-    eCtx.fillRect(w * 0.5 - 4, y, 8, 66);
+    eCtx.fillRect(w * 0.5 - 4, y + 26, 8, 16);
   }
 
-  // Secondary warm amber accents on outer dividers
-  eCtx.fillStyle = '#ff9d2e';
-  for (let y = 0; y < h; y += 128) {
-    eCtx.fillRect(w * 0.22 - 2, y + 12, 4, 22);
-    eCtx.fillRect(w * 0.78 - 2, y + 12, 4, 22);
-  }
-
-  // 3. Track Roughness (polished reflective metallic panels, rougher edges)
+  // 3. Natural matte asphalt roughness
   const [roughCanvas, rCtx] = makeCanvas(w, h);
-  rCtx.fillStyle = '#555555';
+  rCtx.fillStyle = '#c8c8c8';
   rCtx.fillRect(0, 0, w, h);
-  rCtx.fillStyle = '#363636';
-  rCtx.fillRect(56, 0, w - 112, h);
-  rCtx.strokeStyle = '#888888';
-  rCtx.lineWidth = 3;
-  for (let y = 0; y < h; y += 64) {
-    rCtx.beginPath();
-    rCtx.moveTo(0, y);
-    rCtx.lineTo(w, y);
-    rCtx.stroke();
-  }
+  rCtx.fillStyle = '#a8a8a8';
+  rCtx.fillRect(58, 0, w - 116, h);
 
   const configure = (canvas: HTMLCanvasElement, isColor: boolean): THREE.CanvasTexture => {
     const tex = new THREE.CanvasTexture(canvas);
@@ -159,25 +113,33 @@ function createTrackTextures(): {
   };
 }
 
-function createRampEmissiveTexture(): THREE.CanvasTexture {
+function createRampDiffuseTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(256, 256);
-  ctx.fillStyle = '#090313';
-  ctx.fillRect(0, 0, 256, 256);
+  ctx.clearRect(0, 0, 256, 256);
 
-  // Vibrant magenta/orange boost chevrons pointing forward
+  // Sunny warm gold & coral-orange boost chevrons
   for (let y = 16; y < 256; y += 84) {
-    const grad = ctx.createLinearGradient(0, y, 0, y + 54);
-    grad.addColorStop(0, '#ffcf33');
-    grad.addColorStop(0.5, '#ff7a1a');
-    grad.addColorStop(1, '#ff2a85');
+    const grad = ctx.createLinearGradient(0, y, 0, y + 56);
+    grad.addColorStop(0, '#ffe066');
+    grad.addColorStop(0.55, '#ff8f32');
+    grad.addColorStop(1, '#f25244');
     ctx.strokeStyle = grad;
-    ctx.lineWidth = 18;
+    ctx.lineWidth = 22;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.beginPath();
-    ctx.moveTo(34, y + 52);
-    ctx.lineTo(128, y + 6);
-    ctx.lineTo(222, y + 52);
+    ctx.moveTo(32, y + 54);
+    ctx.lineTo(128, y + 8);
+    ctx.lineTo(224, y + 54);
+    ctx.stroke();
+
+    // Crisp cream inner highlight
+    ctx.strokeStyle = 'rgba(255, 252, 240, 0.65)';
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.moveTo(52, y + 48);
+    ctx.lineTo(128, y + 14);
+    ctx.lineTo(204, y + 48);
     ctx.stroke();
   }
 
@@ -188,91 +150,42 @@ function createRampEmissiveTexture(): THREE.CanvasTexture {
   return tex;
 }
 
-function createPlanetTexture(): THREE.CanvasTexture {
-  const w = 512;
-  const h = 256;
-  const [canvas, ctx] = makeCanvas(w, h);
+function createGrassTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(256, 256);
+  ctx.fillStyle = '#5bb849';
+  ctx.fillRect(0, 0, 256, 256);
 
-  // Layered alien gas/ocean giant atmospheric bands
-  const baseGrad = ctx.createLinearGradient(0, 0, 0, h);
-  baseGrad.addColorStop(0, '#0a1d4a');
-  baseGrad.addColorStop(0.18, '#133d73');
-  baseGrad.addColorStop(0.34, '#14879e');
-  baseGrad.addColorStop(0.48, '#0c2c5e');
-  baseGrad.addColorStop(0.62, '#23768f');
-  baseGrad.addColorStop(0.78, '#662869');
-  baseGrad.addColorStop(0.92, '#1d1c4d');
-  baseGrad.addColorStop(1, '#090e29');
-  ctx.fillStyle = baseGrad;
-  ctx.fillRect(0, 0, w, h);
-
-  // Swirling atmospheric streaks & luminous turquoise/amber bands
-  const bands = [
-    { y: 55, amp: 10, color: 'rgba(20, 241, 198, 0.28)', width: 16 },
-    { y: 92, amp: 14, color: 'rgba(255, 138, 51, 0.25)', width: 12 },
-    { y: 128, amp: 9, color: 'rgba(0, 229, 255, 0.30)', width: 18 },
-    { y: 165, amp: 13, color: 'rgba(255, 42, 133, 0.26)', width: 14 },
-    { y: 205, amp: 8, color: 'rgba(255, 207, 51, 0.22)', width: 10 },
-  ];
-
-  for (const band of bands) {
-    ctx.strokeStyle = band.color;
-    ctx.lineWidth = band.width;
+  // Sun-dappled stylized meadow grass patches
+  for (let i = 0; i < 380; i++) {
+    const x = (i * 53) % 256;
+    const y = (i * 97) % 256;
+    const r = 6 + (i % 14);
+    ctx.fillStyle =
+      i % 3 === 0
+        ? 'rgba(134, 214, 78, 0.24)'
+        : i % 3 === 1
+          ? 'rgba(56, 148, 56, 0.20)'
+          : 'rgba(176, 228, 92, 0.16)';
     ctx.beginPath();
-    for (let x = 0; x <= w; x += 8) {
-      const y =
-        band.y +
-        Math.sin((x / w) * Math.PI * 4) * band.amp +
-        Math.cos((x / w) * Math.PI * 8) * (band.amp * 0.35);
-      if (x === 0) ctx.moveTo(x, y);
-      else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
+    ctx.arc(x, y, r, 0, Math.PI * 2);
+    ctx.fill();
   }
 
-  // Luminous cyclone eye
-  const eyeGrad = ctx.createRadialGradient(210, 118, 4, 210, 118, 34);
-  eyeGrad.addColorStop(0, 'rgba(255, 232, 160, 0.72)');
-  eyeGrad.addColorStop(0.45, 'rgba(255, 122, 26, 0.45)');
-  eyeGrad.addColorStop(1, 'rgba(255, 122, 26, 0)');
-  ctx.fillStyle = eyeGrad;
-  ctx.beginPath();
-  ctx.ellipse(210, 118, 42, 20, -0.15, 0, Math.PI * 2);
-  ctx.fill();
+  // Tiny cheerful sunlit wildflowers scattered across the meadow
+  const flowerColors = ['#fff5cc', '#ffd152', '#ff8c7a', '#ffffff'];
+  for (let i = 0; i < 42; i++) {
+    const x = (i * 89 + 13) % 256;
+    const y = (i * 131 + 29) % 256;
+    ctx.fillStyle = flowerColors[i % flowerColors.length];
+    ctx.beginPath();
+    ctx.arc(x, y, 2.2, 0, Math.PI * 2);
+    ctx.fill();
+  }
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.wrapS = THREE.RepeatWrapping;
-  tex.wrapT = THREE.ClampToEdgeWrapping;
-  tex.colorSpace = THREE.SRGBColorSpace;
-  return tex;
-}
-
-function createPlanetRingTexture(): THREE.CanvasTexture {
-  const [canvas, ctx] = makeCanvas(512, 32);
-  ctx.clearRect(0, 0, 512, 32);
-
-  const grad = ctx.createLinearGradient(0, 0, 512, 0);
-  grad.addColorStop(0.0, 'rgba(0, 229, 255, 0)');
-  grad.addColorStop(0.14, 'rgba(0, 229, 255, 0.42)');
-  grad.addColorStop(0.28, 'rgba(20, 241, 198, 0.65)');
-  grad.addColorStop(0.42, 'rgba(255, 207, 51, 0.16)');
-  grad.addColorStop(0.52, 'rgba(255, 207, 51, 0.55)');
-  grad.addColorStop(0.65, 'rgba(255, 122, 26, 0.40)');
-  grad.addColorStop(0.78, 'rgba(255, 42, 133, 0.35)');
-  grad.addColorStop(0.92, 'rgba(0, 229, 255, 0.18)');
-  grad.addColorStop(1.0, 'rgba(0, 229, 255, 0)');
-
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, 512, 32);
-
-  // Fine dark orbital gaps
-  ctx.globalCompositeOperation = 'destination-out';
-  ctx.fillStyle = 'rgba(0,0,0,0.85)';
-  ctx.fillRect(195, 0, 12, 32);
-  ctx.fillRect(348, 0, 8, 32);
-  ctx.globalCompositeOperation = 'source-over';
-
-  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.repeat.set(48, 96);
   tex.colorSpace = THREE.SRGBColorSpace;
   return tex;
 }
@@ -280,10 +193,24 @@ function createPlanetRingTexture(): THREE.CanvasTexture {
 function createGlowSpriteTexture(): THREE.CanvasTexture {
   const [canvas, ctx] = makeCanvas(64, 64);
   const grad = ctx.createRadialGradient(32, 32, 0, 32, 32, 32);
-  grad.addColorStop(0, 'rgba(255, 255, 255, 1)');
-  grad.addColorStop(0.25, 'rgba(210, 250, 255, 0.85)');
-  grad.addColorStop(0.58, 'rgba(80, 220, 255, 0.28)');
-  grad.addColorStop(1, 'rgba(0, 0, 0, 0)');
+  grad.addColorStop(0, 'rgba(255, 253, 240, 1)');
+  grad.addColorStop(0.3, 'rgba(255, 224, 140, 0.85)');
+  grad.addColorStop(0.65, 'rgba(255, 162, 72, 0.28)');
+  grad.addColorStop(1, 'rgba(255, 140, 40, 0)');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 64, 64);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  return tex;
+}
+
+function createShadowBlobTexture(): THREE.CanvasTexture {
+  const [canvas, ctx] = makeCanvas(64, 64);
+  const grad = ctx.createRadialGradient(32, 32, 4, 32, 32, 30);
+  grad.addColorStop(0, 'rgba(18, 28, 24, 0.62)');
+  grad.addColorStop(0.55, 'rgba(18, 28, 24, 0.30)');
+  grad.addColorStop(1, 'rgba(18, 28, 24, 0)');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, 64, 64);
 
@@ -294,27 +221,27 @@ function createGlowSpriteTexture(): THREE.CanvasTexture {
 
 export function createProceduralTexturePack(): ProceduralTexturePack {
   const track = createTrackTextures();
-  const rampEmissive = createRampEmissiveTexture();
-  const planetDiffuse = createPlanetTexture();
-  const planetRing = createPlanetRingTexture();
+  const rampDiffuse = createRampDiffuseTexture();
+  const grassDiffuse = createGrassTexture();
   const glowSprite = createGlowSpriteTexture();
+  const shadowBlob = createShadowBlobTexture();
 
   return {
     trackDiffuse: track.diffuse,
     trackEmissive: track.emissive,
     trackRoughness: track.roughness,
-    rampEmissive,
-    planetDiffuse,
-    planetRing,
+    rampDiffuse,
+    grassDiffuse,
     glowSprite,
+    shadowBlob,
     dispose() {
       track.diffuse.dispose();
       track.emissive.dispose();
       track.roughness.dispose();
-      rampEmissive.dispose();
-      planetDiffuse.dispose();
-      planetRing.dispose();
+      rampDiffuse.dispose();
+      grassDiffuse.dispose();
       glowSprite.dispose();
+      shadowBlob.dispose();
     },
   };
 }

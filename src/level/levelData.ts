@@ -12,13 +12,13 @@ export interface LevelSection {
 }
 
 export const LEVEL_SECTIONS: readonly LevelSection[] = [
-  { index: 0, name: 'LAUNCH DECK', startDistance: 0, endDistance: 150, accentColor: 0x00e5ff },
-  { index: 1, name: 'ACCELERATION STRAIGHT', startDistance: 150, endDistance: 350, accentColor: 0x14f1c6 },
-  { index: 2, name: 'FIRST OBSTACLE ZONE', startDistance: 350, endDistance: 550, accentColor: 0xff7a1a },
-  { index: 3, name: 'MEGA RAMP', startDistance: 550, endDistance: 750, accentColor: 0xff2a85 },
-  { index: 4, name: 'ROCKET BOOST ZONE', startDistance: 750, endDistance: 950, accentColor: 0x00e5ff },
-  { index: 5, name: 'FINAL ACCELERATION', startDistance: 950, endDistance: 1100, accentColor: 0xffcf33 },
-  { index: 6, name: 'FINISH PORTAL', startDistance: 1100, endDistance: 1200, accentColor: 0x14f1c6 },
+  { index: 0, name: 'MEADOW LAUNCH DECK', startDistance: 0, endDistance: 150, accentColor: 0x2ec476 },
+  { index: 1, name: 'SUNLIT STRAIGHTWAY', startDistance: 150, endDistance: 350, accentColor: 0xffc93c },
+  { index: 2, name: 'PINE VALLEY CURVES', startDistance: 350, endDistance: 550, accentColor: 0xff7f2a },
+  { index: 3, name: 'CLOUD MEGA RAMP', startDistance: 550, endDistance: 750, accentColor: 0x38bdf8 },
+  { index: 4, name: 'SKYLINE BOOST RUN', startDistance: 750, endDistance: 950, accentColor: 0xffc93c },
+  { index: 5, name: 'GOLDEN RIDGE SPRINT', startDistance: 950, endDistance: 1100, accentColor: 0xff7f2a },
+  { index: 6, name: 'FESTIVAL FINISH', startDistance: 1100, endDistance: 1200, accentColor: 0x2ec476 },
 ];
 
 export function getSectionAtDistance(distance: number): LevelSection {
